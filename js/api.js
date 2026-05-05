@@ -3,7 +3,7 @@
  * All HTTP communication with the backend
  */
 
-const BACKEND_URL = 'http://192.168.15.1:8000';
+const BACKEND_URL = 'https://smart-gate-backend.onrender.com';
 
 const API = {
 

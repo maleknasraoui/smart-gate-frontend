@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Gate — Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 100%);
+    }
+    .login-box {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .login-logo .icon { font-size: 64px; }
+    .login-logo h1 { color: #00d4ff; margin: 10px 0 5px; font-size: 24px; }
+    .login-logo p  { color: #888; font-size: 14px; margin: 0; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; color: #aaa; font-size: 13px; margin-bottom: 8px; }
+    .form-group input {
+      width: 100%; box-sizing: border-box;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: white;
+      padding: 12px 15px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-group input:focus { border-color: #00d4ff; }
+    .btn-login {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #00d4ff, #0066ff);
+      color: white; border: none;
+      border-radius: 8px; font-size: 16px;
+      font-weight: bold; cursor: pointer;
+      transition: opacity 0.3s; margin-top: 10px;
+    }
+    .btn-login:hover { opacity: 0.85; }
+    .error-msg {
+      background: rgba(255, 60, 60, 0.2);
+      border: 1px solid #ff3c3c;
+      border-radius: 8px;
+      color: #ff6b6b; padding: 10px 15px;
+      font-size: 14px; margin-top: 15px;
+      display: none;
+    }
+    .default-creds {
+      margin-top: 20px;
+      padding: 10px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="icon">🔐</div>
+        <h1>Smart Gate</h1>
+        <p>IoT Security System v2.0</p>
+      </div>
+      
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="username" placeholder="Enter username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn-login" id="loginBtn">
+          Login →
+        </button>
+        <div class="error-msg" id="errorMsg"></div>
+      </form>
+      
+      <div class="default-creds">
+        Demo: <strong>admin</strong> / <strong>admin123</strong> &nbsp;|&nbsp;
+        <strong>user</strong> / <strong>user123</strong>
+      </div>
+    </div>
+  </div>
+  
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const btn  = document.getElementById('loginBtn');
+      const err  = document.getElementById('errorMsg');
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value;
+      
+      btn.textContent = 'Logging in...';
+      btn.disabled = true;
+      err.style.display = 'none';
+      
+      try {
+        const result = await API.login(user, pass);
+        
+        // Store token and user info
+        localStorage.setItem('token', result.token);
+        localStorage.setItem('role',  result.role);
+        localStorage.setItem('username', result.username);
+        
+        // Redirect based on role
+        if (result.role === 'admin') {
+          window.location.href = 'dashboard-admin.html';
+        } else {
+          window.location.href = 'dashboard-user.html';
+        }
+      } catch (error) {
+        err.textContent = error.message || 'Login failed. Check credentials.';
+        err.style.display = 'block';
+        btn.textContent = 'Login →';
+        btn.disabled = false;
+      }
+    });
+    
+    // Auto-redirect if already logged in
+    const token = localStorage.getItem('token');
+    const role  = localStorage.getItem('role');
+    if (token) {
+      window.location.href = role === 'admin' 
+        ? 'dashboard-admin.html' 
+        : 'dashboard-user.html';
+    }
+  </script>
+</body>
+</html>

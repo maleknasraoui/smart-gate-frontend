@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Gate — My Access</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ─── User-specific styles ─────────────────────── */
+    .welcome-banner {
+      background: linear-gradient(135deg, #0f3460, #16213e);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .welcome-avatar {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, #00d4ff, #0066ff);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+
+    .welcome-text h2 {
+      font-size: 22px;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+
+    .welcome-text p {
+      color: #888;
+      font-size: 14px;
+    }
+
+    .access-stat {
+      margin-left: auto;
+      text-align: center;
+    }
+
+    .access-stat .big-num {
+      font-size: 42px;
+      font-weight: 700;
+      color: #00d4ff;
+      line-height: 1;
+    }
+
+    .access-stat .big-label {
+      font-size: 12px;
+      color: #888;
+      margin-top: 5px;
+    }
+
+    /* ─── Gate Status ───────────────────────────────── */
+    .gate-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 30px;
+      border-radius: 16px;
+      border: 2px solid;
+      margin-bottom: 25px;
+      transition: all 0.5s;
+    }
+
+    .gate-status-banner.open {
+      background: rgba(0, 255, 136, 0.05);
+      border-color: #00ff88;
+    }
+
+    .gate-status-banner.closed {
+      background: rgba(255, 68, 68, 0.05);
+      border-color: #444;
+    }
+
+    .gate-icon {
+      font-size: 64px;
+      transition: all 0.5s;
+    }
+
+    .gate-status-text h2 {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .gate-status-text p {
+      color: #888;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    /* ─── Log Table ─────────────────────────────────── */
+    .log-filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .mini-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .mini-stat .num {
+      font-size: 32px;
+      font-weight: 700;
+      color: #00d4ff;
+    }
+
+    .mini-stat .lbl {
+      font-size: 12px;
+      color: #888;
+      margin-top: 5px;
+    }
+
+    /* ─── RFID Help ─────────────────────────────────── */
+    .rfid-help-card {
+      background: linear-gradient(135deg, #0f3460, #0a0a1a);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .rfid-help-icon {
+      font-size: 48px;
+      flex-shrink: 0;
+    }
+
+    .rfid-help-text h3 {
+      color: #00d4ff;
+      margin-bottom: 8px;
+    }
+
+    .rfid-help-text p {
+      color: #888;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ─── Motion Alert ──────────────────────────────── */
+    .motion-alert {
+      display: none;
+      background: rgba(255, 170, 0, 0.1);
+      border: 1px solid #ffaa00;
+      border-radius: 10px;
+      padding: 12px 18px;
+      color: #ffaa00;
+      font-size: 14px;
+      margin-bottom: 15px;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+
+    <!-- ═══ SIDEBAR ════════════════════════════════════ -->
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <h2>🔐 Smart Gate</h2>
+        <p>User Portal</p>
+      </div>
+
+      <a class="nav-item active" onclick="showSection('home')">
+        <span class="icon">🏠</span> Home
+      </a>
+      <a class="nav-item" onclick="showSection('logs')">
+        <span class="icon">📋</span> My Access Logs
+      </a>
+      <a class="nav-item" onclick="showSection('account')">
+        <span class="icon">⚙️</span> My Account
+      </a>
+
+      <div class="sidebar-footer">
+        <div style="color:#888;font-size:12px;margin-bottom:10px;">
+          👤 <strong id="sidebarUsername">user</strong>
+        </div>
+        <div style="color:#555;font-size:11px;margin-bottom:10px;">
+          <span class="ws-status">Connecting...</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- ═══ MAIN CONTENT ════════════════════════════════ -->
+    <main class="main-content">
+
+      <!-- Top Bar -->
+      <div class="topbar">
+        <div class="topbar-title" id="pageTitle">🏠 Home</div>
+        <div class="topbar-user">
+          <span id="currentTime" style="color:#888;font-size:13px;"></span>
+        </div>
+      </div>
+
+      <!-- Motion Alert (shown when motion detected) -->
+      <div class="motion-alert" id="motionAlert">
+        ⚠️ Motion detected near the gate
+      </div>
+
+      <!-- ── SECTION: Home ───────────────────────────── -->
+      <section id="section-home">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+          <div class="welcome-avatar">👤</div>
+          <div class="welcome-text">
+            <h2>Welcome back, <span id="welcomeName">User</span>!</h2>
+            <p id="welcomeSub">Loading your access information...</p>
+          </div>
+          <div class="access-stat">
+            <div class="big-num" id="totalAccessCount">—</div>
+            <div class="big-label">Total Accesses</div>
+          </div>
+        </div>
+
+        <!-- Gate Status Banner -->
+        <div class="gate-status-banner closed" id="gateStatusBanner">
+          <div class="gate-icon" id="gateIcon">🔒</div>
+          <div class="gate-status-text">
+            <h2 id="gateStatusText" style="color:#888;">Loading...</h2>
+            <p id="gateStatusSub">Checking gate status...</p>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stat-row">
+          <div class="mini-stat">
+            <div class="num" id="statGranted">—</div>
+            <div class="lbl">✓ Granted</div>
+          </div>
+          <div class="mini-stat">
+            <div class="num" id="statDenied" style="color:#ff4444">—</div>
+            <div class="lbl">✗ Denied</div>
+          </div>
+          <div class="mini-stat">
+            <div class="num" id="statToday">—</div>
+            <div class="lbl">Today</div>
+          </div>
+        </div>
+
+        <!-- How To Use -->
+        <div class="rfid-help-card">
+          <div class="rfid-help-icon">📟</div>
+          <div class="rfid-help-text">
+            <h3>How to access the gate</h3>
+            <p>
+              Simply hold your <strong>RFID card</strong> near the reader at the gate.<br>
+              A <span style="color:#00ff88">green light</span> means access granted —
+              the door will open automatically.<br>
+              A <span style="color:#ff4444">red light</span> means your card is not recognized
+              — contact your administrator.
+            </p>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-title">🕐 My Recent Access</div>
+          <div id="homeLogsContainer">
+            <div style="text-align:center;color:#555;padding:20px;">Loading...</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── SECTION: Logs ───────────────────────────── -->
+      <section id="section-logs" style="display:none">
+
+        <div class="card">
+          <div class="card-title">📋 My Full Access History</div>
+
+          <div class="log-filter-bar">
+            <select id="userLogFilter" onchange="loadUserLogs()">
+              <option value="">All entries</option>
+              <option value="granted">Granted only</option>
+              <option value="denied">Denied only</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="loadUserLogs()">
+              🔄 Refresh
+            </button>
+            <span id="logCount" style="color:#888;font-size:13px;margin-left:auto;"></span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Result</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="userLogsTable">
+                <tr>
+                  <td colspan="3"
+                      style="text-align:center;padding:30px;color:#555;">
+                    Loading...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── SECTION: Account ────────────────────────── -->
+      <section id="section-account" style="display:none">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+          <!-- Profile Info -->
+          <div class="card">
+            <div class="card-title">👤 My Profile</div>
+            <div style="line-height:2.2;font-size:14px;">
+              <div>
+                <span style="color:#888;">Username:</span>
+                <strong id="profileUsername" style="margin-left:10px;">—</strong>
+              </div>
+              <div>
+                <span style="color:#888;">Role:</span>
+                <span class="badge badge-green" style="margin-left:10px;" id="profileRole">user</span>
+              </div>
+              <div>
+                <span style="color:#888;">Linked RFID:</span>
+                <span style="margin-left:10px;font-family:monospace;color:#00d4ff;"
+                      id="profileRFID">Not linked</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change Password -->
+          <div class="card">
+            <div class="card-title">🔑 Change Password</div>
+            <div id="pwAlert"></div>
+
+            <div style="margin-bottom:12px;">
+              <label>Current Password</label>
+              <input type="password" id="currentPw" placeholder="Enter current password">
+            </div>
+            <div style="margin-bottom:12px;">
+              <label>New Password</label>
+              <input type="password" id="newPw" placeholder="Enter new password (min 4 chars)">
+            </div>
+            <div style="margin-bottom:16px;">
+              <label>Confirm New Password</label>
+              <input type="password" id="confirmPw" placeholder="Repeat new password">
+            </div>
+            <button class="btn btn-primary" onclick="changePassword()">
+              🔑 Update Password
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Gate Status (read-only for user) -->
+        <div class="card">
+          <div class="card-title">🚪 Current Gate Status</div>
+          <div style="display:flex;align-items:center;gap:30px;padding:10px;">
+            <div style="font-size:48px;" id="accountGateIcon">—</div>
+            <div>
+              <div style="font-size:18px;font-weight:600;" id="accountGateText">—</div>
+              <div style="color:#888;font-size:13px;margin-top:4px;" id="accountGateSub">
+                Live status from gate hardware
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/websocket.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
